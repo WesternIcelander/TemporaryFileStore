@@ -1,3 +1,67 @@
+const ScreenLock = (function() {
+    const ScreenLock = {};
+
+    let count = 0;
+    let wakeLock = null;
+
+    const acquireLock = function() {
+        if (wakeLock !== null && !wakeLock.released) {
+            return;
+        }
+        let newLock = navigator.wakeLock.request("screen");
+        newLock.then((lock) => {
+            if (wakeLock !== null && !wakeLock.released) {
+                newLock.release();
+                return;
+            }
+            wakeLock = lock;
+        }).catch((e) => {
+            console.log("Cannot prevent screen lock: " + e);
+        });
+    };
+    const releaseLock = function() {
+        if (wakeLock === null) return;
+        if (wakeLock.released) {
+            wakeLock = null;
+            return;
+        }
+        wakeLock.release();
+        wakeLock = null;
+    };
+    const prevent = function() {
+        count += 1;
+        acquireLock();
+    };
+    const allow = function() {
+        count -= 1;
+        if (count === 0) {
+            count = 0;
+            releaseLock();
+        }
+    };
+
+    window.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && count > 0) {
+            acquireLock();
+        }
+    })
+
+    Object.defineProperty(ScreenLock, "prevent", {
+        value: prevent,
+        writable: false,
+        enumerable: true,
+        configurable: false
+    });
+    Object.defineProperty(ScreenLock, "allow", {
+        value: allow,
+        writable: false,
+        enumerable: true,
+        configurable: false
+    });
+
+    return ScreenLock;
+})();
+
 (function () {
     let timezone;
     let uploadInfoDiv;
@@ -89,7 +153,13 @@
             listItem.setStatus("Uploading: " + progress + "%");
         }
         uploadXhr.send(formData);
-        let uploadResult = JSON.parse(await uploadPromise);
+        let uploadResult;
+        ScreenLock.prevent();
+        try {
+            uploadResult = JSON.parse(await uploadPromise);
+        } finally {
+            ScreenLock.allow();
+        }
         if (uploadResult.link) {
             fileUrl = uploadResult.link;
         }
