@@ -4,7 +4,7 @@
     const xhrPromise = function (xhr) {
         return new Promise((resolve, reject) => {
             xhr.onreadystatechange = function (e) {
-                if (xhr.readyState == XMLHttpRequest.DONE) {
+                if (xhr.readyState === XMLHttpRequest.DONE) {
                     resolve(xhr.responseText);
                 }
             };
@@ -53,7 +53,7 @@
         let downloadButton = listItem.addButton("Download", fileUrl);
         let deleteButton = listItem.addButton("Cancel Upload", async (e) => {
             e.preventDefault();
-            if (uploadXhr && uploadXhr.readystate != XMLHttpRequest.DONE) {
+            if (uploadXhr && uploadXhr.readystate !== XMLHttpRequest.DONE) {
                 uploadXhr.abort();
             }
             if (!(await deleteFile(fileId))) {
@@ -93,7 +93,7 @@
         if (uploadResult.link) {
             fileUrl = uploadResult.link;
         }
-        if (uploadXhr.status == 200) {
+        if (uploadXhr.status === 200) {
             if (uploadResult.expiry) {
                 listItem.setStatus("Expires: " + uploadResult.expiry);
             } else {
@@ -146,7 +146,7 @@
         xhr.send("timezone=" + timezone);
 
         let result = JSON.parse(await fetchPromise);
-        if (result.length == 0) return;
+        if (result.length === 0) return;
         uploadInfoDiv.style.display = "block";
 
         for (let i = 0; i < result.length; i++) {
