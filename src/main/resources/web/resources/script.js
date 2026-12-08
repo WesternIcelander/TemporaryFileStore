@@ -8,6 +8,10 @@ const ScreenLock = (function() {
         if (wakeLock !== null && !wakeLock.released) {
             return;
         }
+        if (!navigator.wakeLock) {
+            console.log("Cannot prevent screen lock: wakeLock not supported by browser");
+            return;
+        }
         let newLock = navigator.wakeLock.request("screen");
         newLock.then((lock) => {
             if (wakeLock !== null && !wakeLock.released) {
